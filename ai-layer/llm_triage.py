@@ -1,6 +1,7 @@
 import ollama
 import json
 from datetime import datetime
+from pathlib import Path
 
 SOC_PROMPT = """You are a senior SOC analyst. When given a security alert analyze it and respond with exactly this format:
 
@@ -36,7 +37,7 @@ def run_triage():
     print("="*55)
 
     try:
-        with open("scored_alerts.json", "r") as f:
+        with open(Path(__file__).parent / "scored_alerts.json", "r") as f:
             alerts = json.load(f)
     except FileNotFoundError:
         print("Run isolation_scorer.py first.")

@@ -44,6 +44,8 @@ Run live against the lab (times UTC, one run; names/IPs genericized in screensho
 
 ![End-to-end timeline](screenshots/06-end-to-end-timeline.png)
 
+*"Path closed" in this figure means the RC4 path. AES tickets can still be requested.*
+
 | Time | Phase | What happened |
 |---|---|---|
 | 08:41 | Attack | Impacket `GetUserSPNs` from Kali requested an RC4 (`0x17`) ticket for the SPN account (a Domain Admin); Impacket returned a `$krb5tgs$23$` hash. |
@@ -83,11 +85,11 @@ All VMs run on VirtualBox with a host-only network for isolation. No internet ex
 
 ---
 
-## Lab Architecture Screenshot
+## Lab Architecture Diagram
 
 ![Lab Architecture](screenshots/01-lab-architecture.png)
 
-*Three VMs running simultaneously: Elastic SIEM, Windows Server 2022 DC, and Kali Linux attacker*
+*The three lab VMs (Kali attacker, Windows Server 2022 DC, Elastic SIEM) and how events flow from attack to analyst verdict*
 
 ---
 
@@ -234,7 +236,7 @@ Passes each scored alert to a local Llama 3.2 model running via Ollama. The LLM 
 ## Repository Structure
 
 ```
-ad-identity-attack-detection-lab/
+analyst-over-the-agent/
 |
 |-- ai-layer/
 |   |-- isolation_scorer.py      # Isolation Forest alert scoring
@@ -252,8 +254,11 @@ ad-identity-attack-detection-lab/
 |   |-- 03-ollama-llm-triage.png
 |   |-- 04-kibana-hosts-telemetry.png
 |   |-- 05-dcsync-credential-dump.png
+|   |-- 06-end-to-end-timeline.png
 |   |-- analyst-over-agent/      # Redacted end-to-end evidence set
 |
+|-- .env.example                 # Elastic connection settings template
+|-- requirements.txt
 |-- README.md
 ```
 
@@ -262,7 +267,7 @@ ad-identity-attack-detection-lab/
 ## Key Results
 
 - Custom Kerberoasting detection rule fired on live RC4 (0x17) ticket requests from Impacket GetUserSPNs and PowerShell Invoke-Kerberoast
-- Elastic ML anomaly detection jobs configured and running with 30-day trial license
+- Elastic ML anomaly detection jobs configured and run during the 30-day trial license
 - Python Isolation Forest scorer successfully pulled and scored live Elastic alerts
 - Local Llama 3.2 LLM triaged the real Kerberoasting alert as TRUE POSITIVE, but a labeled evaluation exposed its limits (47% verdict accuracy, 26/30 benign over-escalated, 0/30 correct MITRE ID) — the analyst stays over the agent
 - Full telemetry pipeline validated: Sysmon to Winlogbeat to Elasticsearch to Kibana to Python AI layer
@@ -298,10 +303,12 @@ ad-identity-attack-detection-lab/
 
 During the initial build of this project I hardcoded the Elastic 
 superuser password directly inside `ai-layer/isolation_scorer.py`. 
-That file was committed and pushed to this public GitHub repository, 
-meaning the credential was briefly visible in the commit history.
+That file was committed and pushed to the public repository this lab 
+started in, [ad-identity-attack-detection-lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab), 
+where the credential is visible in the commit history.
 
-Anyone who looks at the early commits of this repo can see it was there.
+Anyone who looks at the early commits of that repo can see it was there. 
+This repo started later with a clean history, so it is not in the commits here.
 Rather than attempt to hide or rewrite history, I am documenting this 
 transparently as a real security incident with a full remediation process.
 
@@ -350,20 +357,54 @@ The fix was applied correctly. That is what matters.
 
 ---
 
+## OPSEC Lesson: Redacting Lab Evidence
+
+### What Happened
+
+The first published version of this lab, in the original repo, exposed static IPs, the Domain Controller hostname, the domain name, lab usernames, and DCSync hash output in the README and screenshots. It was an isolated lab on a host-only network, but it still did not meet the standard I hold myself to.
+
+### How I Fixed It
+
+- Replaced IPs, hostnames, the domain, and usernames with generic values
+- Redacted or rebuilt the screenshots so no hashes, keys, or real identifiers appear
+- Started this repo with a clean history, so the unredacted versions are not in its commits
+- Left the original repo's history in place and documented it there
+
+### For Anyone Building Their Own Lab
+
+Before you publish, check every screenshot and code block for:
+
+- IP addresses and subnet ranges, even private ones
+- Hostnames, domain names, and usernames
+- Hashes, keys, tokens, and passwords
+- File paths that reveal your username or system layout
+
+---
+
 ## Portfolio Labs
 
-These are my most recent completed labs. Each one was built from scratch, documented end to end, and grounded in real-world threat intelligence. I learned something new in every single one and the process is all here for you to see.
-
-Check them out and if you are just as passionate and curious about this field as I am, connect with me on LinkedIn. Always open to meeting like-minded people in the security community.
-
-- [AI-Augmented AD Identity Attack Detection Lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab) - Custom Elastic SIEM detection rules, Python ML alert scoring, and local LLM triage via Ollama
-- [Pi-hole Network DNS Lab](https://github.com/shahoahmed/pihole-network-dns-lab) - Self-hosted network-wide ad blocking with DNS-level threat filtering across all home devices
+- [ClickFix Detection Portability Lab](https://github.com/shahoahmed/clickfix-detection-portability-lab) - One attack detected in Elastic and translated to Sigma and Google SecOps YARA-L
+- [Threat Hunting Report](https://github.com/shahoahmed/threat-hunting-report) - Hypothesis-driven hunts in Microsoft Sentinel
+- [AD Identity Attack Detection Lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab) - The original lab this project builds on
+- [SOC Detection & Response Lab](https://github.com/shahoahmed/soc-detection-lab) - Detecting and triaging a Sliver C2 and LSASS dump through EDR
+- [Container Security Pipeline](https://github.com/shahoahmed/container-security-pipeline) - Container scanning mapped to NIST 800-171 controls
+- [Pi-hole Network DNS Lab](https://github.com/shahoahmed/pihole-network-dns-lab) - Self-hosted DNS filtering
 
 **Connect:** [LinkedIn](https://linkedin.com/in/shaho-ahmed) | [GitHub](https://github.com/shahoahmed)
 
 ---
 
 ## Reproducibility
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env               # then add your Elastic details
+python ai-layer/isolation_scorer.py
+python ai-layer/llm_triage.py      # needs Ollama running with llama3.2
+python ai-layer/eval_triage.py     # reruns the AI triage test
+```
+
+TLS certificates are verified by default. For a self-signed Elastic certificate, set `ELASTIC_CA_CERT` in `.env`.
 
 - **Detection:** Elastic Security custom query rule, KQL above, runs every 1 min, 1 h look-back, High / risk 73.
 - **LLM:** Ollama `llama3.2` (3B), model digest `a80c4f17acd5`; triage prompt in `ai-layer/llm_triage.py` (SOC_PROMPT), eval prompt variants in `ai-layer/eval_triage.py`.

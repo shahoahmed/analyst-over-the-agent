@@ -1,32 +1,48 @@
-from elasticsearch import Elasticsearch
+from elasticsearch import ApiError, Elasticsearch, TransportError
 from sklearn.ensemble import IsolationForest
 from dotenv import load_dotenv
 import numpy as np
 import json
 import os
+import sys
 from datetime import datetime
-import urllib3
-urllib3.disable_warnings()
+from pathlib import Path
 
 load_dotenv()
 
-es = Elasticsearch(
-    os.getenv("ELASTIC_HOST"),
-    basic_auth=(os.getenv("ELASTIC_USER"), os.getenv("ELASTIC_PASSWORD")),
-    verify_certs=False
-)
+OUTPUT_FILE = Path(__file__).parent / "scored_alerts.json"
 
-def get_alerts():
-    query = {
-        "query": {"range": {"@timestamp": {"gte": "now-24h"}}},
-        "size": 100
-    }
-    try:
-        response = es.search(index=".alerts-security.alerts-default", body=query)
-        return response["hits"]["hits"]
-    except Exception as e:
-        print(f"Error fetching alerts: {e}")
-        return []
+
+def connect():
+    """Build the Elastic client from .env. TLS certificates are verified by default."""
+    missing = [k for k in ("ELASTIC_HOST", "ELASTIC_USER", "ELASTIC_PASSWORD") if not os.getenv(k)]
+    if missing:
+        sys.exit(f"Missing settings: {', '.join(missing)}. Copy .env.example to .env and fill it in.")
+
+    options = {}
+    if os.getenv("ELASTIC_VERIFY_CERTS", "true").strip().lower() == "false":
+        print("WARNING: TLS certificate checks are off (ELASTIC_VERIFY_CERTS=false).")
+        options = {"verify_certs": False, "ssl_show_warn": False}
+    elif os.getenv("ELASTIC_CA_CERT"):
+        options = {"ca_certs": os.getenv("ELASTIC_CA_CERT")}
+
+    return Elasticsearch(
+        os.getenv("ELASTIC_HOST"),
+        basic_auth=(os.getenv("ELASTIC_USER"), os.getenv("ELASTIC_PASSWORD")),
+        **options,
+    )
+
+
+def get_alerts(es):
+    """Return the newest alerts. Errors are raised so a failed query never looks like 'no alerts'."""
+    response = es.search(
+        index=".alerts-security.alerts-default",
+        query={"range": {"@timestamp": {"gte": "now-24h"}}},
+        sort=[{"@timestamp": {"order": "desc"}}],
+        size=100,
+    )
+    return response["hits"]["hits"]
+
 
 def extract_features(alerts):
     features = []
@@ -36,7 +52,7 @@ def extract_features(alerts):
         try:
             ts = src.get("@timestamp", "")
             hour = datetime.fromisoformat(ts.replace("Z", "+00:00")).hour if ts else 12
-        except:
+        except ValueError:
             hour = 12
         severity_map = {"low": 1, "medium": 2, "high": 3, "critical": 4}
         severity = severity_map.get(src.get("kibana.alert.severity", "low"), 1)
@@ -56,7 +72,10 @@ def run_scorer():
     print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("="*55)
     
-    alerts = get_alerts()
+    try:
+        alerts = get_alerts(connect())
+    except (ApiError, TransportError) as e:
+        sys.exit(f"Could not read alerts from Elastic: {e}")
     if not alerts:
         print("No alerts found in last 24 hours.")
         return
@@ -85,7 +104,7 @@ def run_scorer():
         print(f"[{flag}] Score: {r['anomaly_score']} | {r['rule']}")
         print(f"         Severity: {r['severity']} | Risk: {r['risk_score']} | {r['timestamp'][:19]}\n")
     
-    with open("scored_alerts.json", "w") as f:
+    with open(OUTPUT_FILE, "w") as f:
         json.dump(results[:5], f, indent=2)
     
     anomaly_count = sum(1 for r in results if r["is_anomaly"])
