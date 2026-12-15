@@ -303,14 +303,11 @@ analyst-over-the-agent/
 
 During the initial build of this project I hardcoded the Elastic 
 superuser password directly inside `ai-layer/isolation_scorer.py`. 
-That file was committed and pushed to the public repository this lab 
-started in, [ad-identity-attack-detection-lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab), 
-where the credential is visible in the commit history.
+That file was committed and pushed to the original public repository 
+for this lab, where the credential was exposed in the commit history.
 
-Anyone who looks at the early commits of that repo can see it was there. 
 This repo started later with a clean history, so it is not in the commits here.
-Rather than attempt to hide or rewrite history, I am documenting this 
-transparently as a real security incident with a full remediation process.
+I am documenting it transparently as a real security incident with a full remediation process.
 
 ### What I Did Wrong
 
@@ -343,8 +340,7 @@ Updated the new password in the `.env` file and verified Kibana
 login was successful with the rotated credential.
 
 **Step 4: Documented the full process**
-Rather than delete or rebase the commit history to hide the mistake, 
-documenting it here transparently. The mistake happened. 
+Retired the original repo and documented the incident here. The mistake happened. 
 The fix was applied correctly. That is what matters.
 
 ### Key Lessons Learned
@@ -368,7 +364,7 @@ The first published version of this lab, in the original repo, exposed static IP
 - Replaced IPs, hostnames, the domain, and usernames with generic values
 - Redacted or rebuilt the screenshots so no hashes, keys, or real identifiers appear
 - Started this repo with a clean history, so the unredacted versions are not in its commits
-- Left the original repo's history in place and documented it there
+- Retired the original repo and documented the lesson here
 
 ### For Anyone Building Their Own Lab
 
@@ -385,8 +381,6 @@ Before you publish, check every screenshot and code block for:
 
 - [ClickFix Detection Portability Lab](https://github.com/shahoahmed/clickfix-detection-portability-lab) - One attack detected in Elastic and translated to Sigma and Google SecOps YARA-L
 - [Threat Hunting Report](https://github.com/shahoahmed/threat-hunting-report) - Hypothesis-driven hunts in Microsoft Sentinel
-- [AD Identity Attack Detection Lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab) - The original lab this project builds on
-- [SOC Detection & Response Lab](https://github.com/shahoahmed/soc-detection-lab) - Detecting and triaging a Sliver C2 and LSASS dump through EDR
 - [Container Security Pipeline](https://github.com/shahoahmed/container-security-pipeline) - Container scanning mapped to NIST 800-171 controls
 - [Pi-hole Network DNS Lab](https://github.com/shahoahmed/pihole-network-dns-lab) - Self-hosted DNS filtering
 
