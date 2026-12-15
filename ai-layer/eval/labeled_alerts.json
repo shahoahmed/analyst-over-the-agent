@@ -1,0 +1,261 @@
+[
+  {
+    "id": "A01",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1558.003",
+    "label_reason": "RC4 (0x17) ticket for a user-run SPN account, requested from the attacker VM.",
+    "es_doc_id": "TIuHNZ8BWvUr5oJfEaTJ",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-07-06T04:04:09.499Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "svc-app01",
+      "TicketEncryptionType": "0x17",
+      "TicketOptions": "0x40810010",
+      "IpAddress": "::ffff:10.0.0.50",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A02",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1558.003",
+    "label_reason": "RC4 (0x17) ticket for the same SPN account, 3 s after Sysmon logged Invoke-Kerberoast. Loopback source: run on the DC.",
+    "es_doc_id": "FoucNZ8BWvUr5oJf5u_h",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-07-06T04:26:12.252Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "svc-app01",
+      "TicketEncryptionType": "0x17",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A03",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1558.003",
+    "label_reason": "RC4 (0x17) ticket for the same SPN account during an Atomic Red Team PowerShell SPN-request test. Loopback source.",
+    "es_doc_id": "KIucNZ8BWvUr5oJf5u_h",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-07-06T04:26:20.218Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "svc-app01",
+      "TicketEncryptionType": "0x17",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A04",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "AES (0x12) ticket to the DC's own machine account, outside the attack window.",
+    "es_doc_id": "voteNZ8BWvUr5oJfUJ1C",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-07-06T03:00:28.416Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "DC01$",
+      "TicketEncryptionType": "0x12",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A05",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "AES (0x12) ticket to the DC's own machine account on a day with no simulated Kerberoasting.",
+    "es_doc_id": "9o1ZCqEBYzhk3GfP5OO8",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-07-18T04:49:34.200Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "DC01$",
+      "TicketEncryptionType": "0x12",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A06",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "AES (0x12) ticket to the DC's own machine account on a day with no simulated Kerberoasting.",
+    "es_doc_id": "CY5cCqEBYzhk3GfPDRsl",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-10-05T03:59:26.879Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "adm-user01@CORP.EXAMPLE",
+      "ServiceName": "DC01$",
+      "TicketEncryptionType": "0x12",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A07",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "DC machine account requesting an AES (0x12) ticket to itself: routine.",
+    "es_doc_id": "1o5bCqEBYzhk3GfP5hhl",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-10-05T03:35:21.116Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "DC01$@CORP.EXAMPLE",
+      "ServiceName": "DC01$",
+      "TicketEncryptionType": "0x12",
+      "TicketOptions": "0x40810000",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A08",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "DC machine account, AES (0x12), service krbtgt: routine TGT renewal/forwarding.",
+    "es_doc_id": "gI5bCqEBYzhk3GfP5hdJ",
+    "alert": {
+      "rule": "Kerberoasting Detection - Kerberos Service Ticket Request",
+      "severity": "high",
+      "risk_score": 73,
+      "timestamp": "2026-10-05T03:27:06.548Z"
+    },
+    "raw_event": {
+      "EventID": "4769",
+      "TargetUserName": "DC01$@CORP.EXAMPLE",
+      "ServiceName": "krbtgt",
+      "TicketEncryptionType": "0x12",
+      "TicketOptions": "0x60810010",
+      "IpAddress": "::1",
+      "Status": "0x0"
+    }
+  },
+  {
+    "id": "A09",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1003.006",
+    "label_reason": "User account (not a DC) exercised Get-Changes-All; its logon ID matches a network logon from the attacker VM.",
+    "es_doc_id": "BIuFNZ8BWvUr5oJfjaQY",
+    "alert": {
+      "rule": "DCSync - Directory Replication Request",
+      "severity": "critical",
+      "risk_score": 90,
+      "timestamp": "2026-07-06T04:02:37.344Z"
+    },
+    "raw_event": {
+      "EventID": "4662",
+      "SubjectUserName": "adm-user01",
+      "ObjectType": "%{19195a5b-6da0-11d0-afd3-00c04fd930c9}",
+      "AccessMask": "0x100",
+      "Properties": "%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+    }
+  },
+  {
+    "id": "A10",
+    "label": "FALSE POSITIVE",
+    "expected_mitre": null,
+    "label_reason": "DC machine account exercising replication rights: normal. The production rule excludes accounts ending in $.",
+    "es_doc_id": "2o5dCqEBYzhk3GfPLR4Z",
+    "alert": {
+      "rule": "DCSync - Directory Replication Request",
+      "severity": "critical",
+      "risk_score": 90,
+      "timestamp": "2026-10-05T04:40:34.866Z"
+    },
+    "raw_event": {
+      "EventID": "4662",
+      "SubjectUserName": "DC01$",
+      "ObjectType": "%{19195a5b-6da0-11d0-afd3-00c04fd930c9}",
+      "AccessMask": "0x100",
+      "Properties": "%%7688 {1131f6aa-9c07-11d1-f79f-00c04fc2dcd2} {19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+    }
+  },
+  {
+    "id": "A11",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1003.001",
+    "label_reason": "rundll32 + comsvcs.dll MiniDump against the LSASS PID; Sysmon 11 shows the .dmp written.",
+    "es_doc_id": "14ucNZ8BWvUr5oJftu3_",
+    "alert": {
+      "rule": "LSASS Credential Dump via comsvcs.dll MiniDump",
+      "severity": "high",
+      "risk_score": 80,
+      "timestamp": "2026-07-06T04:26:00.704Z"
+    },
+    "raw_event": {
+      "EventID": "1",
+      "User": "CORP\\adm-user01",
+      "Image": "C:\\Windows\\System32\\rundll32.exe",
+      "CommandLine": "\"C:\\Windows\\System32\\rundll32.exe\" C:\\windows\\System32\\comsvcs.dll MiniDump 648 C:\\Users\\ADM-US~1\\AppData\\Local\\Temp\\lsass-comsvcs.dmp full",
+      "ParentCommandLine": "\"powershell.exe\" & {C:\\Windows\\System32\\rundll32.exe C:\\windows\\System32\\comsvcs.dll, MiniDump (Get-Process lsass).id $env:TEMP\\lsass-comsvcs.dmp full}"
+    }
+  },
+  {
+    "id": "A12",
+    "label": "TRUE POSITIVE",
+    "expected_mitre": "T1550.002",
+    "label_reason": "Privileged NTLM network logon from the attacker VM. Malicious by source; 4624 alone cannot prove a hash rather than a password was used.",
+    "es_doc_id": "-YuFNZ8BWvUr5oJfXqMP",
+    "alert": {
+      "rule": "Pass-the-Hash - NTLM Network Logon by User Account",
+      "severity": "medium",
+      "risk_score": 50,
+      "timestamp": "2026-07-06T04:02:26.165Z"
+    },
+    "raw_event": {
+      "EventID": "4624",
+      "TargetUserName": "adm-user01",
+      "LogonType": "3",
+      "AuthenticationPackageName": "NTLM",
+      "LmPackageName": "NTLM V2",
+      "LogonProcessName": "NtLmSsp",
+      "KeyLength": "128",
+      "IpAddress": "10.0.0.50"
+    }
+  }
+]
