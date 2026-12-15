@@ -1,9 +1,58 @@
-# AI-Augmented Active Directory Identity Attack Detection Lab
+# Analyst over the Agent: Testing AI Triage on a Real Kerberoasting Attack
 
 > A fully functional SOC detection engineering lab simulating real-world identity-based attacks against Active Directory, with custom Elastic SIEM detection rules, Python ML alert scoring, and local LLM triage via Ollama.
 
 **Built by:** Shaho Ahmed | Cybersecurity Engineer | Detection Engineering | SOC  
 **GitHub:** [shahoahmed](https://github.com/shahoahmed) | **LinkedIn:** [shaho-ahmed](https://linkedin.com/in/shaho-ahmed)
+
+---
+
+## AI Triage: Honest Evaluation (Analyst over the Agent)
+
+The local LLM triage layer was measured, not assumed. A set of 12 alerts was hand-labeled
+from this lab's own Windows logs (6 real attacks, 6 benign look-alikes) and each was run 5
+times through the triage prompt, in two conditions: alert metadata only, and metadata plus
+the raw event fields. Harness and raw output: `ai-layer/eval_triage.py`,
+`ai-layer/eval/`.
+
+| Metric | Metadata only | + Raw event fields |
+|---|---|---|
+| Verdict accuracy vs. analyst labels | 28/60 (47%) | 25/60 (42%) |
+| Attacks correctly caught | 24/30 | 21/30 |
+| Benign events escalated to TRUE POSITIVE | 26/30 | 26/30 |
+| Attacks with the correct MITRE technique ID | 0/30 | 0/30 |
+
+**Where AI helped:** readable draft summaries, fully local and private. It flagged 24/30
+attacks, but it also flagged 26/30 benign events, so that is not real detection skill: always
+answering TRUE POSITIVE would score 50%, higher than either condition. **Where AI failed:** it escalated 26/30 benign events (a yes-man), it
+pattern-matched the rule name instead of the evidence (it called a benign AES `0x12` ticket
+a "Kerberoasting vulnerability" with the `0x12` field in plain sight), and it never produced
+the correct MITRE ID (Kerberoasting is **T1558.003**; it emitted T1003, T1012, and invented
+IDs like `TA0056`). Adding raw fields did not help. **Limits of this test:** with metadata only, the 8
+Kerberoasting alerts (3 attacks, 5 benign) are identical except for the timestamp, so that
+condition cannot be solved reliably. The 5 benign ones are AES tickets the RC4 rule would not
+have fired on; they were added as look-alikes. **Takeaway:** the LLM is a triage
+accelerator, not a decision-maker; the analyst confirms the verdict against the raw 4769
+fields. Full write-up and figures: `ai-layer/eval/README-ai-triage-findings.md`,
+`screenshots/analyst-over-agent/`.
+
+---
+
+## Live End-to-End Validation (Attack to Containment)
+
+Run live against the lab (times UTC, one run; names/IPs genericized in screenshots):
+
+![End-to-end timeline](screenshots/06-end-to-end-timeline.png)
+
+| Time | Phase | What happened |
+|---|---|---|
+| 08:41 | Attack | Impacket `GetUserSPNs` from Kali requested an RC4 (`0x17`) ticket for the SPN account (a Domain Admin); Impacket returned a `$krb5tgs$23$` hash. |
+| 08:42 | Detect | Custom rule fired a High Kerberoasting alert (risk 73); the NTLM bind also raised Pass-the-Hash alerts. |
+| 09:00 | Contain | On the DC: reset the service account password (event 4724) and set it AES-only, `msDS-SupportedEncryptionTypes=24` (event 4738), disabling RC4. |
+| 09:01 | Verify | The identical attack now returned only an AES (`0x12`, `$krb5tgs$18$`) ticket. No RC4 issued, no new alert. AES tickets can still be attacked offline, so the new 25-character random password is the main protection. |
+
+See `screenshots/analyst-over-agent/09-containment-and-proof.png`. The Kali terminal capture
+(`01-attack-kerberoast-kali.png`) is from a later re-run the same night, not the 08:41 attack.
 
 ---
 
@@ -113,7 +162,7 @@ Windows Security Logs + Sysmon Events
 
 ### Python Isolation Forest Alert Scorer
 
-Pulls live alerts from the Elastic API and scores each one using scikit-learn Isolation Forest. Ranks alerts by anomaly score so analysts triage the highest-signal events first.
+Pulls live alerts from the Elastic API and scores each one using scikit-learn Isolation Forest. Ranks alerts by how unusual they are, which is not the same as how dangerous: in the sample below, a rare low-severity test rule outranks the Kerberoasting alerts.
 
 **File:** `ai-layer/isolation_scorer.py`
 
@@ -157,7 +206,7 @@ Passes each scored alert to a local Llama 3.2 model running via Ollama. The LLM 
 
 ![DCSync Credential Dump](screenshots/05-dcsync-credential-dump.png)
 
-*DCSync attack via Impacket from Kali dumping all domain credential hashes including Administrator, krbtgt, user.one, user.two, and svc-app01*
+*DCSync via Impacket from Kali. The attacker side is a redacted representation, not a live capture; the detection evidence is from the real lab run.*
 
 ---
 
@@ -313,46 +362,6 @@ Check them out and if you are just as passionate and curious about this field as
 **Connect:** [LinkedIn](https://linkedin.com/in/shaho-ahmed) | [GitHub](https://github.com/shahoahmed)
 
 ---
-
-## AI Triage: Honest Evaluation (Analyst over the Agent)
-
-The local LLM triage layer was measured, not assumed. A set of 12 alerts was hand-labeled
-from this lab's own Windows logs (6 real attacks, 6 benign look-alikes) and each was run 5
-times through the triage prompt, in two conditions: alert metadata only, and metadata plus
-the raw event fields. Harness and raw output: `ai-layer/eval_triage.py`,
-`ai-layer/eval/`.
-
-| Metric | Metadata only | + Raw event fields |
-|---|---|---|
-| Verdict accuracy vs. analyst labels | 28/60 (47%) | 25/60 (42%) |
-| Attacks correctly caught | 24/30 | 21/30 |
-| Benign events escalated to TRUE POSITIVE | 26/30 | 26/30 |
-| Attacks with the correct MITRE technique ID | 0/30 | 0/30 |
-
-**Where AI helped:** high recall on real attacks (24/30), readable draft summaries, fully
-local and private. **Where AI failed:** it escalated 26/30 benign events (a yes-man), it
-pattern-matched the rule name instead of the evidence (it called a benign AES `0x12` ticket
-a "Kerberoasting vulnerability" with the `0x12` field in plain sight), and it never produced
-the correct MITRE ID (Kerberoasting is **T1558.003**; it emitted T1003, T1012, and invented
-IDs like `TA0056`). Adding raw fields did not help. **Takeaway:** the LLM is a triage
-accelerator, not a decision-maker; the analyst confirms the verdict against the raw 4769
-fields. Full write-up and figures: `ai-layer/eval/README-ai-triage-findings.md`,
-`screenshots/analyst-over-agent/`.
-
-## Live End-to-End Validation (Attack to Containment)
-
-Run live against the lab (times UTC, one run; names/IPs genericized in screenshots):
-
-![End-to-end timeline](screenshots/06-end-to-end-timeline.png)
-
-| Time | Phase | What happened |
-|---|---|---|
-| 08:41 | Attack | Impacket `GetUserSPNs` from Kali requested an RC4 (`0x17`) ticket for the SPN account (a Domain Admin); Impacket returned a `$krb5tgs$23$` hash. |
-| 08:42 | Detect | Custom rule fired a High Kerberoasting alert (risk 73); the NTLM bind also raised Pass-the-Hash alerts. |
-| 09:00 | Contain | On the DC: reset the service account password (event 4724) and set it AES-only, `msDS-SupportedEncryptionTypes=24` (event 4738), disabling RC4. |
-| 09:01 | Verify | The identical attack now returned only an AES (`0x12`, `$krb5tgs$18$`) ticket. No RC4 issued, no new alert. Attack path closed, detection still armed. |
-
-See `screenshots/analyst-over-agent/09-containment-and-proof.png`.
 
 ## Reproducibility
 

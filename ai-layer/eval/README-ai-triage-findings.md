@@ -19,8 +19,9 @@ raw output: `ai-layer/eval/results_20261214_024548.json`.
 
 ## Where AI helped
 
-- **Recall on real attacks is high.** It caught 24 of 30 malicious verdicts. As a first-pass
-  "this is probably bad," it rarely let a genuine attack through silently.
+- **It flagged most attacks, but not selectively.** It caught 24 of 30 malicious verdicts while
+  also flagging 26 of 30 benign ones. Always answering TRUE POSITIVE would score 50%, so this is
+  not evidence of detection skill.
 - **Readable summaries.** The structured SUMMARY/VERDICT/ACTION format is a usable starting
   draft for an analyst note, once corrected.
 - **Local and private.** Runs on CPU with no data leaving the host — fine for a lab, and the
@@ -51,7 +52,7 @@ and string-matches the MITRE ID to the expected technique. Every attack label wa
 a specific event ID in Elastic and, where relevant, the Sysmon process that produced it
 (e.g. `Invoke-Kerberoast`, `rundll32 ... comsvcs.dll MiniDump`).
 
-**Takeaway for the interview:** the LLM is a triage *accelerator*, not a decision-maker. It
+**Takeaway:** the LLM is a triage *accelerator*, not a decision-maker. It
 surfaces and drafts; the analyst confirms the verdict and severity against the raw fields
 before anything is closed or escalated. Hence "analyst over the agent."
 
@@ -64,7 +65,7 @@ Beyond the offline eval, the full loop was run live against the lab on 2026-12-1
 
 | Time | Phase | What happened | Evidence |
 |---|---|---|---|
-| 08:41:19 | **Attack** | `GetUserSPNs` from Kali requested an RC4 (`0x17`) service ticket for the SPN account (a Domain Admin). Impacket returned a `$krb5tgs$23$` (RC4) hash. | event 4769, `screenshots/.../01-attack-kerberoast-kali.png` |
+| 08:41:19 | **Attack** | `GetUserSPNs` from Kali requested an RC4 (`0x17`) service ticket for the SPN account (a Domain Admin). Impacket returned a `$krb5tgs$23$` (RC4) hash. | event 4769; `01-attack-kerberoast-kali.png` shows a later re-run |
 | 08:42 | **Detect** | Custom rule fired a **High** Kerberoasting alert (risk 73); the NTLM bind also raised two **Pass-the-Hash** alerts. | `01b-live-alert-detail.png`, `01c-alerts-today.png` |
 | 09:00:35 | **Contain** | On the DC over WinRM: reset the service account password (event **4724**) and set `msDS-SupportedEncryptionTypes = 24` (AES128+AES256, **RC4 disabled**; event **4738**). | `09-containment-and-proof.png` |
 | 09:01:29 | **Verify** | The **identical** attack now returned only an AES (`0x12`, `$krb5tgs$18$`) ticket — **no RC4 issued, no new Kerberoasting alert**. Detection remains armed for any other RC4-capable account. | event 4769, `09-containment-and-proof.png` |
