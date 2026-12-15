@@ -94,8 +94,8 @@ Keep the domain controller and SIEM clocks in sync. Detection rules search by ti
 
 ## Mistakes I made
 
-I committed my Elastic password to the first public version of this lab, and published screenshots with lab details in them. I changed the password and left the commits public for a while so the mistake was visible. The old repo is private now because its history also held password hashes from the lab. I wrote up [what happened and what I changed](docs/security-lessons.md).
+I committed my Elastic password to the [first version of this lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab), and published screenshots with lab details in them. I changed the password and left the commits public so the mistake is visible. I wrote up [what happened and what I changed](docs/security-lessons.md).
 
 ## Other labs
 
-[ClickFix Detection](https://github.com/shahoahmed/clickfix-detection-portability-lab) | [Threat Hunting in Sentinel](https://github.com/shahoahmed/threat-hunting-report) | [Container Security Pipeline](https://github.com/shahoahmed/container-security-pipeline) | [Pi-hole DNS](https://github.com/shahoahmed/pihole-network-dns-lab)
+[AD Identity Attack Detection](https://github.com/shahoahmed/ad-identity-attack-detection-lab) | [SOC Detection & Response](https://github.com/shahoahmed/soc-detection-lab) | [ClickFix Detection](https://github.com/shahoahmed/clickfix-detection-portability-lab) | [Threat Hunting in Sentinel](https://github.com/shahoahmed/threat-hunting-report) | [Container Security Pipeline](https://github.com/shahoahmed/container-security-pipeline) | [Pi-hole DNS](https://github.com/shahoahmed/pihole-network-dns-lab)

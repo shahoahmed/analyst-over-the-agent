@@ -9,12 +9,11 @@ Two mistakes I made while building and publishing this project, and what I chang
 During the initial build of this project I hardcoded the Elastic 
 superuser password directly inside `ai-layer/isolation_scorer.py`. 
 That file was committed and pushed to the original public repository 
-for this lab, where the credential was exposed in the commit history.
+for this lab, [ad-identity-attack-detection-lab](https://github.com/shahoahmed/ad-identity-attack-detection-lab), where the credential was exposed in the commit history.
 
 This repo started later with a clean history, so it is not in the commits here.
 This was my mistake. After I changed the password, I left the original commits public on purpose 
-so people could see both the error and the fix. That repo is private now because its history also 
-held password hashes from the lab. I am documenting it here as a real security incident.
+so people could see both the error and the fix. I am documenting it here as a real security incident.
 
 ### What I Did Wrong
 
@@ -47,7 +46,7 @@ Updated the new password in the `.env` file and verified Kibana
 login was successful with the rotated credential.
 
 **Step 4: Documented the full process**
-Left the original commits public for a while after rotating the password, instead of 
+Left the original commits public after rotating the password, instead of 
 quietly erasing them, and documented the incident here. The mistake happened. 
 The fix was applied correctly. That is what matters.
 
@@ -72,7 +71,7 @@ The first published version of this lab, in the original repo, exposed static IP
 - Replaced IPs, hostnames, the domain, and usernames with generic values
 - Redacted or rebuilt the screenshots so no hashes, keys, or real identifiers appear
 - Started this repo with a clean history, so the unredacted versions are not in its commits
-- Retired the original repo and documented the lesson here
+- Left the original repo public, with a list of what is fixed and what is still open
 
 ### For Anyone Building Their Own Lab
 
