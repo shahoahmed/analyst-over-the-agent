@@ -94,7 +94,7 @@ Keep the domain controller and SIEM clocks in sync. Detection rules search by ti
 
 ## Mistakes I made
 
-I committed my Elastic password to the first public version of this lab, and published screenshots with lab details in them. I changed the password, left the commits public so the mistake was visible, and wrote up [what happened and what I changed](docs/security-lessons.md).
+I committed my Elastic password to the first public version of this lab, and published screenshots with lab details in them. I changed the password and left the commits public for a while so the mistake was visible. The old repo is private now because its history also held password hashes from the lab. I wrote up [what happened and what I changed](docs/security-lessons.md).
 
 ## Other labs
 

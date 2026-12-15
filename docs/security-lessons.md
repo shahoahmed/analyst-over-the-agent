@@ -13,7 +13,8 @@ for this lab, where the credential was exposed in the commit history.
 
 This repo started later with a clean history, so it is not in the commits here.
 This was my mistake. After I changed the password, I left the original commits public on purpose 
-so people could see both the error and the fix. I am documenting it here as a real security incident.
+so people could see both the error and the fix. That repo is private now because its history also 
+held password hashes from the lab. I am documenting it here as a real security incident.
 
 ### What I Did Wrong
 
@@ -46,8 +47,8 @@ Updated the new password in the `.env` file and verified Kibana
 login was successful with the rotated credential.
 
 **Step 4: Documented the full process**
-Left the original commits public after rotating the password, instead of quietly 
-erasing them, and documented the incident here. The mistake happened. 
+Left the original commits public for a while after rotating the password, instead of 
+quietly erasing them, and documented the incident here. The mistake happened. 
 The fix was applied correctly. That is what matters.
 
 ### Key Lessons Learned
